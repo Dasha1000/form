@@ -1,30 +1,315 @@
 <!DOCTYPE html>
-<html>
+<html lang="ru" data-theme="dark">
 <head>
     <meta charset="UTF-8">
-    <title>Ping</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Заявка на разработку</title>
+    <!-- Шрифт и иконки такие же, как на вашем сайте -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        /* ===== ПЕРЕМЕННЫЕ ТЕМ (скопированы с вашего сайта) ===== */
+        :root {
+            --bg-body: #0c0f14;
+            --bg-container: #141a22;
+            --border-container: #2a323d;
+            --text-primary: #e8edf5;
+            --text-secondary: #9aafcf;
+            --text-bio: #d3def0;
+            --bg-bio: #1a232e;
+            --border-bio: #4b7eff;
+            --bg-skill: #1f2937;
+            --border-skill: #2f3c4e;
+            --btn-bg: #1f2937;
+            --btn-border: #2f3c4e;
+            --btn-text: #9aafcf;
+            --btn-shadow: rgba(0,0,0,0.3);
+            --shadow: rgba(0,0,0,0.7);
+            --gradient-text: linear-gradient(to right, #d6e4ff, #a5c5ff);
+            --input-bg: #1a232e;
+            --input-border: #2d3848;
+            --input-text: #e8edf5;
+            --label-color: #9aafcf;
+        }
+
+        /* ===== СВЕТЛАЯ ТЕМА ===== */
+        [data-theme="light"] {
+            --bg-body: #eef2f7;
+            --bg-container: #ffffff;
+            --border-container: #d0d9e8;
+            --text-primary: #1a2433;
+            --text-secondary: #3d5068;
+            --text-bio: #1e2b3d;
+            --bg-bio: #e6edf6;
+            --border-bio: #4b7eff;
+            --bg-skill: #eaf0f8;
+            --border-skill: #c8d4e6;
+            --btn-bg: #eaf0f8;
+            --btn-border: #c8d4e6;
+            --btn-text: #3d5068;
+            --btn-shadow: rgba(0,0,0,0.08);
+            --shadow: rgba(0,0,0,0.1);
+            --gradient-text: linear-gradient(to right, #1a3a6a, #4b7eff);
+            --input-bg: #eaf0f8;
+            --input-border: #c8d4e6;
+            --input-text: #1a2433;
+            --label-color: #3d5068;
+        }
+
+        /* ===== ОБЩИЕ СТИЛИ ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.4s ease, color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        body {
+            background: var(--bg-body);
+            font-family: 'Inter', sans-serif;
+            color: var(--text-primary);
+            line-height: 1.5;
+            padding: 1.5rem;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+            background: var(--bg-container);
+            border-radius: 2.5rem;
+            padding: 2.5rem 2rem;
+            box-shadow: 0 20px 40px var(--shadow);
+            border: 1px solid var(--border-container);
+            position: relative;
+        }
+
+        /* ===== КНОПКА ПЕРЕКЛЮЧЕНИЯ ТЕМ (как на сайте) ===== */
+        .theme-toggle {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.8rem;
+            background: var(--btn-bg);
+            border: 1px solid var(--btn-border);
+            border-radius: 3rem;
+            padding: 0.4rem 1rem;
+            cursor: pointer;
+            font-size: 1.1rem;
+            color: var(--btn-text);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px var(--btn-shadow);
+            z-index: 10;
+            font-weight: 500;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.05);
+            border-color: var(--border-bio);
+            box-shadow: 0 6px 20px rgba(75, 126, 255, 0.25);
+        }
+
+        .theme-toggle .toggle-label {
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            color: var(--btn-text);
+            white-space: nowrap;
+        }
+
+        /* ===== ЗАГОЛОВОК ФОРМЫ ===== */
+        .form-header {
+            margin-bottom: 2rem;
+            margin-top: 0.5rem;
+        }
+
+        .form-header h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            background: var(--gradient-text);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.25rem;
+        }
+
+        .form-header p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        /* ===== СТИЛИ ПОЛЕЙ ВВОДА ===== */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--label-color);
+            margin-bottom: 0.4rem;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 1rem;
+            color: var(--input-text);
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            outline: none;
+        }
+
+        input:focus, textarea:focus {
+            border-color: var(--border-bio);
+            box-shadow: 0 0 0 3px rgba(75, 126, 255, 0.2);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* ===== КНОПКА ОТПРАВКИ ===== */
+        .submit-btn {
+            width: 100%;
+            padding: 0.9rem;
+            background: var(--bg-skill);
+            border: 1px solid var(--border-skill);
+            border-radius: 3rem;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px var(--btn-shadow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .submit-btn:hover {
+            transform: scale(1.02);
+            border-color: var(--border-bio);
+            box-shadow: 0 6px 20px rgba(75, 126, 255, 0.25);
+            background: var(--bg-skill-hover);
+        }
+
+        .submit-btn i {
+            font-size: 1.2rem;
+            color: var(--icon-color, #6f9aff);
+        }
+
+        /* ===== ДОПОЛНИТЕЛЬНО ===== */
+        .hint {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 1rem;
+            text-align: center;
+        }
+    </style>
 </head>
 <body>
-    <h1>Тест отправки</h1>
-    <button onclick="sendPing()">Отправить PING</button>
-    <p id="status"></p>
+    <div class="container">
+        <!-- Кнопка переключения темы (как на вашем сайте) -->
+        <button class="theme-toggle" id="themeToggle" aria-label="Переключить тему">
+            <i class="fas fa-moon" id="themeIcon"></i>
+            <span class="toggle-label" id="themeLabel">Тёмная</span>
+        </button>
+
+        <div class="form-header">
+            <h2>📱 Заявка на разработку</h2>
+            <p>Заполните форму, и мы свяжемся с вами</p>
+        </div>
+
+        <form id="orderForm">
+            <div class="form-group">
+                <label for="name">Ваше имя</label>
+                <input type="text" id="name" placeholder="Например: Дарья" required>
+            </div>
+
+            <div class="form-group">
+                <label for="contact">Телефон или ник в Telegram</label>
+                <input type="text" id="contact" placeholder="@username или +7 999 123-45-67" required>
+            </div>
+
+            <div class="form-group">
+                <label for="comments">Комментарии</label>
+                <textarea id="comments" placeholder="Дополнительные пожелания..."></textarea>
+            </div>
+
+            <button type="submit" class="submit-btn">
+                <i class="fas fa-paper-plane"></i> Отправить заявку
+            </button>
+        </form>
+
+        <p class="hint">Данные будут отправлены разработчику</p>
+    </div>
 
     <script>
-        function sendPing() {
-            if (window.Telegram && window.Telegram.WebApp) {
-                const data = JSON.stringify({ type: 'ping', message: 'Привет от формы!' });
-                window.Telegram.WebApp.sendData(data);
-                document.getElementById('status').innerHTML = '✅ Данные отправлены!';
-                // НЕ закрываем приложение, чтобы увидеть результат
-            } else {
-                alert('Не в Telegram');
+        // ===== УПРАВЛЕНИЕ ТЕМОЙ (как на вашем сайте) =====
+        (function() {
+            const toggleBtn = document.getElementById('themeToggle');
+            const icon = document.getElementById('themeIcon');
+            const label = document.getElementById('themeLabel');
+            const html = document.documentElement;
+
+            // Определяем текущую тему
+            let currentTheme = html.getAttribute('data-theme') || 'dark';
+
+            function setTheme(theme) {
+                html.setAttribute('data-theme', theme);
+                currentTheme = theme;
+                if (theme === 'dark') {
+                    icon.className = 'fas fa-moon';
+                    label.textContent = 'Тёмная';
+                } else {
+                    icon.className = 'fas fa-sun';
+                    label.textContent = 'Светлая';
+                }
             }
-        }
-        if (window.Telegram && window.Telegram.WebApp) {
-            window.Telegram.WebApp.ready();
-            document.getElementById('status').innerHTML = '✅ Telegram WebApp готов';
-        }
+
+            toggleBtn.addEventListener('click', function() {
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                setTheme(newTheme);
+            });
+
+            // При загрузке устанавливаем правильную иконку
+            setTheme(currentTheme);
+        })();
+
+        // ===== ОТПРАВКА ДАННЫХ В TELEGRAM =====
+        document.getElementById('orderForm').onsubmit = function(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('name').value.trim();
+            const contact = document.getElementById('contact').value.trim();
+            const comments = document.getElementById('comments').value.trim();
+
+            if (!name || !contact) {
+                alert('Пожалуйста, заполните имя и контакт.');
+                return;
+            }
+
+            const data = { name, contact, comments };
+            Telegram.WebApp.sendData(JSON.stringify(data));
+            Telegram.WebApp.close();
+        };
     </script>
 </body>
 </html>
