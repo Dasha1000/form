@@ -311,5 +311,56 @@
             Telegram.WebApp.close();
         };
     </script>
+
+    <script>
+    // Проверка наличия Telegram WebApp
+    if (typeof Telegram === 'undefined' || !Telegram.WebApp) {
+        document.body.innerHTML = '<p style="color:red;">❌ Ошибка: откройте это приложение через Telegram.</p>';
+    } else {
+        console.log('Telegram WebApp готов');
+    }
+
+    document.getElementById('orderForm').onsubmit = function(e) {
+        e.preventDefault();
+
+        const name = document.getElementById('name').value.trim();
+        const contact = document.getElementById('contact').value.trim();
+        const comments = document.getElementById('comments').value.trim();
+
+        if (!name || !contact) {
+            alert('Заполните имя и контакт.');
+            return;
+        }
+
+        const data = { name, contact, comments };
+
+        // Создаём элемент для вывода статуса
+        let statusDiv = document.getElementById('statusMessage');
+        if (!statusDiv) {
+            statusDiv = document.createElement('div');
+            statusDiv.id = 'statusMessage';
+            statusDiv.style.marginTop = '15px';
+            statusDiv.style.padding = '10px';
+            statusDiv.style.borderRadius = '8px';
+            statusDiv.style.fontWeight = 'bold';
+            document.querySelector('.container').appendChild(statusDiv);
+        }
+
+        statusDiv.textContent = '⏳ Отправка данных...';
+        statusDiv.style.background = '#2a323d';
+        statusDiv.style.color = '#e8edf5';
+
+        try {
+            Telegram.WebApp.sendData(JSON.stringify(data));
+            statusDiv.textContent = '✅ Данные отправлены! Ожидайте подтверждения.';
+            statusDiv.style.background = '#1a5a2a';
+            Telegram.WebApp.close();
+        } catch (error) {
+            statusDiv.textContent = '❌ Ошибка отправки: ' + error.message;
+            statusDiv.style.background = '#5a1a1a';
+        }
+    };
+</script>
+    
 </body>
 </html>
