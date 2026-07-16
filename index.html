@@ -261,66 +261,16 @@
         <p class="hint">Данные будут отправлены разработчику</p>
     </div>
 
-    <script>
-        // ===== УПРАВЛЕНИЕ ТЕМОЙ (как на вашем сайте) =====
-        (function() {
-            const toggleBtn = document.getElementById('themeToggle');
-            const icon = document.getElementById('themeIcon');
-            const label = document.getElementById('themeLabel');
-            const html = document.documentElement;
-
-            // Определяем текущую тему
-            let currentTheme = html.getAttribute('data-theme') || 'dark';
-
-            function setTheme(theme) {
-                html.setAttribute('data-theme', theme);
-                currentTheme = theme;
-                if (theme === 'dark') {
-                    icon.className = 'fas fa-moon';
-                    label.textContent = 'Тёмная';
-                } else {
-                    icon.className = 'fas fa-sun';
-                    label.textContent = 'Светлая';
-                }
-            }
-
-            toggleBtn.addEventListener('click', function() {
-                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-                setTheme(newTheme);
-            });
-
-            // При загрузке устанавливаем правильную иконку
-            setTheme(currentTheme);
-        })();
-
-        // ===== ОТПРАВКА ДАННЫХ В TELEGRAM =====
-        document.getElementById('orderForm').onsubmit = function(e) {
-            e.preventDefault();
-
-            const name = document.getElementById('name').value.trim();
-            const contact = document.getElementById('contact').value.trim();
-            const comments = document.getElementById('comments').value.trim();
-
-            if (!name || !contact) {
-                alert('Пожалуйста, заполните имя и контакт.');
-                return;
-            }
-
-            const data = { name, contact, comments };
-            Telegram.WebApp.sendData(JSON.stringify(data));
-            /*Telegram.WebApp.close();*/
-        };
-    </script>
-
-    <script>
-    // Проверка наличия Telegram WebApp
+   <script>
+    // ===== ПРОВЕРКА НАЛИЧИЯ TELEGRAM WEBAPP =====
     if (typeof Telegram === 'undefined' || !Telegram.WebApp) {
-        document.body.innerHTML = '<p style="color:red;">❌ Ошибка: откройте это приложение через Telegram.</p>';
+        document.body.innerHTML = '<p style="color:red; text-align:center; padding:20px;">❌ Ошибка: откройте это приложение через Telegram.</p>';
     } else {
         console.log('Telegram WebApp готов');
     }
 
-    document.getElementById('orderForm').onsubmit = function(e) {
+    // ===== ЕДИНСТВЕННЫЙ ОБРАБОТЧИК ОТПРАВКИ =====
+    document.getElementById('orderForm').addEventListener('submit', function(e) {
         e.preventDefault();
 
         const name = document.getElementById('name').value.trim();
@@ -328,13 +278,13 @@
         const comments = document.getElementById('comments').value.trim();
 
         if (!name || !contact) {
-            alert('Заполните имя и контакт.');
+            alert('Пожалуйста, заполните имя и контакт.');
             return;
         }
 
         const data = { name, contact, comments };
 
-        // Создаём элемент для вывода статуса
+        // Показываем статус
         let statusDiv = document.getElementById('statusMessage');
         if (!statusDiv) {
             statusDiv = document.createElement('div');
@@ -351,15 +301,20 @@
         statusDiv.style.color = '#e8edf5';
 
         try {
+            // Отправляем данные в бот
             Telegram.WebApp.sendData(JSON.stringify(data));
             statusDiv.textContent = '✅ Данные отправлены! Ожидайте подтверждения.';
             statusDiv.style.background = '#1a5a2a';
-            /*Telegram.WebApp.close();*/
+            
+            // Закрываем мини-приложение через 1 секунду, чтобы пользователь увидел статус
+            setTimeout(function() {
+                Telegram.WebApp.close();
+            }, 1000);
         } catch (error) {
             statusDiv.textContent = '❌ Ошибка отправки: ' + error.message;
             statusDiv.style.background = '#5a1a1a';
         }
-    };
+    });
 </script>
     
 </body>
